@@ -8,6 +8,8 @@ const SudokuGame: React.FC = () => {
   const [currentBoard, setCurrentBoard] = useState<SudokuBoard>([]);
   const [solution, setSolution] = useState<SudokuBoard>([]);
   const [errors, setErrors] = useState<boolean[][]>(Array(9).fill(0).map(() => Array(9).fill(false)));
+  const [strikes, setStrikes] = useState(0);
+  const [gameOver, setGameOver] = useState(false);
 
   const startNewGame = () => {
     const { puzzle, solution } = generatePuzzle(45); // 45 empty cells
@@ -20,6 +22,7 @@ const SudokuGame: React.FC = () => {
   useEffect(() => { startNewGame(); }, []);
 
   const handleInputChange = (row: number, col: number, value: string) => {
+    if (gameOver) return;
     if (initialBoard[row][col] !== null) return; // Clues are read-only
 
     const num = value === '' ? null : parseInt(value.slice(-1));
@@ -33,6 +36,7 @@ const SudokuGame: React.FC = () => {
 
   // Feature 2: Dynamic check on Blur (leaving the textbox)
   const validateCell = (row: number, col: number) => {
+    if (gameOver) return;
     const val = currentBoard[row][col];
     if (val === null) return;
 
@@ -44,17 +48,28 @@ const SudokuGame: React.FC = () => {
     const newErrors = [...errors];
     newErrors[row][col] = isInvalid;
     setErrors(newErrors);
+
+    if (isInvalid) {
+      const newStrikes = strikes + 1;
+      setStrikes(newStrikes);
+      if (newStrikes >= 3) {
+        setGameOver(true);
+      }
+    }
   };
 
   // Feature 1: Reveal Answer
   const revealAnswer = () => {
     setCurrentBoard(solution.map(r => [...r]));
     setErrors(Array(9).fill(0).map(() => Array(9).fill(false)));
+    setStrikes(0);
+    setGameOver(false);
   };
 
   return (
     <div className="sudoku-container">
       <h1>Sudoku</h1>
+      <div className="strike-counter">Strikes: {strikes} / 3</div>
       <div className="grid">
         {currentBoard.map((row, rIdx) => (
           row.map((cell, cIdx) => (
@@ -67,11 +82,20 @@ const SudokuGame: React.FC = () => {
               value={cell || ''}
               onChange={(e) => handleInputChange(rIdx, cIdx, e.target.value)}
               onBlur={() => validateCell(rIdx, cIdx)}
-              readOnly={initialBoard[rIdx][cIdx] !== null}
+              readOnly={initialBoard[rIdx][cIdx] !== null || gameOver}
             />
           ))
         ))}
       </div>
+      {gameOver && (
+        <div className="game-over-overlay">
+          <div className="game-over-content">
+            <h2>Game Over</h2>
+            <p>You made 3 invalid moves!</p>
+            <button onClick={startNewGame}>New Game</button>
+          </div>
+        </div>
+      )}
       <div className="controls">
         <button onClick={startNewGame}>New Game</button>
         <button onClick={revealAnswer}>Reveal Answer</button>
