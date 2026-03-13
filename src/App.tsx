@@ -17,6 +17,8 @@ const SudokuGame: React.FC = () => {
     setCurrentBoard(puzzle.map(r => [...r]));
     setSolution(solution);
     setErrors(Array(9).fill(0).map(() => Array(9).fill(false)));
+    setStrikes(0);
+    setGameOver(false);
   };
 
   useEffect(() => { startNewGame(); }, []);
