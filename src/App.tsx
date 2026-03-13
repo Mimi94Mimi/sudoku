@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { generatePuzzle, isValid, SudokuBoard } from './sudokuUtils';
+import { generatePuzzle, isValid } from './sudokuUtils';
+import type { SudokuBoard } from './sudokuUtils';
 import './Sudoku.css';
 
 const SudokuGame: React.FC = () => {
